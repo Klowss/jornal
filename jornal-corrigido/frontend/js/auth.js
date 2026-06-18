@@ -1,77 +1,57 @@
 // ═══════════════════════════════════════
 //  AUTH — integrado com API Laravel
-//  Fluxo: login.html → index.html (app)
 // ═══════════════════════════════════════
+async function doAuth() {
+  const email = document.getElementById('a-email').value.trim();
+  const pass  = document.getElementById('a-pass').value;
 
-/**
- * Inicia sessão com os dados do usuário.
- * Chamado após login bem-sucedido (via login.html)
- * ou após restaurar token salvo.
- */
+  if (!email.endsWith('@aluno.ifnmg.edu.br')) {
+    return toast('Acesso negado: Utilize seu email institucional @aluno.ifnmg.edu.br');
+  }
+
+  const btn = document.getElementById('auth-btn');
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+
+  try {
+    const res = await apiLogin(email, pass);
+    if (!res || !res.token) return toast('Email ou senha incorretos.');
+
+    sessionStorage.setItem('jn_token', res.token);
+    startSession(res.user);
+  } catch (e) {
+    toast(e.message || 'Erro ao conectar com o servidor.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+}
+
 function startSession(u) {
   CU = u;
+  document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app').classList.add('active');
   initApp();
 }
 
-/**
- * Logout: limpa token e redireciona para login.html
- */
 async function logout() {
   try { await apiLogout(); } catch (_) {}
   sessionStorage.removeItem('jn_token');
-  sessionStorage.removeItem('jn_user');
   CU = null;
   users = []; events = []; tasks = []; notifs = [];
-  window.location.href = 'login.html';
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('a-email').value = '';
+  document.getElementById('a-pass').value = '';
 }
 
-/**
- * Ao carregar o app (index.html), tenta restaurar sessão pelo token.
- * Se não houver token ou token inválido, redireciona para login.
- */
+// Restaurar sessão ao recarregar
 async function tryRestoreSession() {
-  const token = sessionStorage.getItem('jn_token');
-  if (!token) {
-    window.location.href = 'login.html';
-    return;
-  }
-
-  // Tenta usar o user armazenado para resposta imediata
-  const cached = sessionStorage.getItem('jn_user');
-  if (cached) {
-    try {
-      const u = JSON.parse(cached);
-      startSession(u);
-      // Valida token em segundo plano e atualiza dados
-      apiMe().then(fresh => {
-        if (fresh) {
-          CU = fresh;
-          sessionStorage.setItem('jn_user', JSON.stringify(fresh));
-          updateSbUser();
-        }
-      }).catch(() => {});
-      return;
-    } catch (_) {}
-  }
-
-  // Sem cache — valida pelo servidor
+  if (!getToken()) return;
   try {
     const u = await apiMe();
-    if (u) {
-      sessionStorage.setItem('jn_user', JSON.stringify(u));
-      startSession(u);
-    } else {
-      throw new Error('Sessão inválida');
-    }
+    if (u) startSession(u);
   } catch (_) {
     sessionStorage.removeItem('jn_token');
-    sessionStorage.removeItem('jn_user');
-    window.location.href = 'login.html';
   }
 }
-
-// Inicializa tentando restaurar sessão ao carregar o app
-window.addEventListener('DOMContentLoaded', () => {
-  tryRestoreSession();
-});

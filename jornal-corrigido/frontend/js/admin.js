@@ -264,51 +264,52 @@ async function saveEditUser(id) {
   const u = users.find(u => u.id === id);
   if (!u) return;
 
-  // Lê cargo selecionado
+  const data = {};
   const roleBtn = document.querySelector('#eu-roles button.eu-active-info, #eu-roles button[class*="eu-active"]');
-  const hier = roleBtn ? roleBtn.dataset.value : u.hier;
+  if (roleBtn) data.hier = roleBtn.dataset.value;
 
-  // Lê equipe
   const teamSel = document.getElementById('eu-team-sel');
-  const team = teamSel ? teamSel.value : u.team;
+  if (teamSel) data.team = teamSel.value;
 
-  // Lê status
   const statusBtn = document.querySelector('#eu-statuses button[class*="eu-active"]');
-  const status = statusBtn ? statusBtn.dataset.value : u.status;
+  if (statusBtn) data.status = statusBtn.dataset.value;
 
-  const payload = { hier, team, status };
+  const notes = document.getElementById('eu-notes-input')?.value.trim();
 
   try {
-    const updated = await apiUpdateUser(id, payload);
-    // Atualiza no array local
+    const updated = await apiUpdateUser(id, data);
     Object.assign(u, updated);
     closeEditUserModal();
     const statusLabel = { active: 'ativo', suspended: 'suspenso', pending: 'pendente' };
     toast(`${u.name} atualizado com sucesso.`);
+    addNotif(
+      'Conta atualizada',
+      `${u.name} agora e ${u.hier} - status: ${statusLabel[u.status] || u.status}.${notes ? ' Obs: ' + notes : ''}`,
+      u.team
+    );
     renderAdmin();
     renderTeam();
-  } catch(e) {
-    toast('Erro ao salvar: ' + e.message);
+  } catch (e) {
+    toast('Erro ao salvar usuario: ' + (e.message || 'servidor indisponivel'));
   }
 }
 
-function deleteUserConfirm(id) {
+async function deleteUserConfirm(id) {
   const u = users.find(u => u.id === id);
   if (!u) return;
-  if (!confirm(`Tem certeza que deseja excluir a conta de ${u.name}? Essa ação não pode ser desfeita.`)) return;
+  if (!confirm(`Tem certeza que deseja excluir a conta de ${u.name}? Essa acao nao pode ser desfeita.`)) return;
 
   try {
     await apiDeleteUser(id);
     users = users.filter(u => u.id !== id);
     closeEditUserModal();
-    toast(`Conta de ${u.name} excluída.`);
+    toast(`Conta de ${u.name} excluida.`);
     renderAdmin();
     renderTeam();
-  } catch(e) {
-    toast('Erro ao excluir: ' + e.message);
+  } catch (e) {
+    toast('Erro ao excluir usuario: ' + (e.message || 'servidor indisponivel'));
   }
 }
-
 // ─── Criar usuário ────────────────────────────────────────────────────────────
 
 async function createUser() {
@@ -318,29 +319,22 @@ async function createUser() {
   const team  = document.getElementById('cu-team').value;
   let   hier  = document.getElementById('cu-hier').value;
 
-  if (CU.hier === 'professor' && (hier === 'professor' || hier === 'superadmin')) hier = 'membro';
-
-  if (!name || !email || !pass) return toast('Preencha todos os campos obrigatórios.');
-  if (pass.length < 6) return toast('A senha deve ter no mínimo 6 caracteres.');
-
-  if (!email.endsWith('@aluno.ifnmg.edu.br') && !email.endsWith('@ifnmg.edu.br')) {
-    return toast('O email deve ser institucional @aluno.ifnmg.edu.br ou @ifnmg.edu.br');
+  if (CU.hier === 'professor' && hier === 'professor') hier = 'membro';
+  if (!name || !email || !pass) return toast('Preencha todos os campos.');
+  if (!email.endsWith('@aluno.ifnmg.edu.br')) {
+    return toast('O email deve ser obrigatoriamente @aluno.ifnmg.edu.br');
   }
-
-  const btn = document.getElementById('btn-create-user');
-  if (btn) { btn.disabled = true; btn.textContent = 'Salvando…'; }
+  if (users.find(u => u.email === email)) return toast('Email ja cadastrado.');
 
   try {
-    const newUser = await apiCreateUser({ name, email, password: pass, team, hier });
-    users.push(newUser);
+    const user = await apiCreateUser({ name, email, password: pass, team, hier });
+    users.push(user);
     closeModal('m-user');
     ['cu-name', 'cu-email', 'cu-pass'].forEach(id => document.getElementById(id).value = '');
     toast('Login criado para ' + name + '!');
     renderAdmin();
     renderTeam();
   } catch (e) {
-    toast('Erro: ' + e.message);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Criar Login'; }
+    toast('Erro ao criar login: ' + (e.message || 'servidor indisponivel'));
   }
 }

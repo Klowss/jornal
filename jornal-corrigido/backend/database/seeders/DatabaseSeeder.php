@@ -13,7 +13,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // ─── Usuários ────────────────────────────────────────────────
+        if (User::where('email', 'ana@aluno.ifnmg.edu.br')->exists()) {
+            $this->command?->info('Banco ja possui dados iniciais. Seeders ignorados para evitar duplicidade.');
+            return;
+        }
+// ─── Usuários ────────────────────────────────────────────────
         $ana = User::create([
             'name'     => 'Ana',
             'email'    => 'ana@aluno.ifnmg.edu.br',
