@@ -32,10 +32,24 @@ if not exist "%BACKEND%\artisan" (
 echo Verificando MySQL...
 "%MYSQL%" -uroot -e "SELECT 1;" >nul 2>nul
 if errorlevel 1 (
-    echo [ERRO] MySQL nao esta ligado.
-    echo Abra o XAMPP Control Panel e clique em Start no MySQL.
-    pause
-    exit /b 1
+    echo [AVISO] MySQL nao esta ligado. Tentando iniciar pelo XAMPP...
+    if exist "C:\xampp\mysql_start.bat" (
+        start "" /MIN "C:\xampp\mysql_start.bat"
+    ) else (
+        echo [ERRO] Nao encontrei o mysql_start.bat do XAMPP.
+        echo Abra o XAMPP Control Panel e clique em Start no MySQL.
+        pause
+        exit /b 1
+    )
+
+    timeout /t 5 /nobreak >nul
+    "%MYSQL%" -uroot -e "SELECT 1;" >nul 2>nul
+    if errorlevel 1 (
+        echo [ERRO] Nao consegui conectar ao MySQL.
+        echo Abra o XAMPP Control Panel e clique em Start no MySQL.
+        pause
+        exit /b 1
+    )
 )
 echo [OK] MySQL ligado.
 
@@ -76,19 +90,17 @@ echo Garantindo senhas de teste...
 echo Sincronizando frontend com o servidor Laravel...
 xcopy "%ROOT%frontend\css" "%BACKEND%\public\css" /E /I /Y >nul
 xcopy "%ROOT%frontend\js" "%BACKEND%\public\js" /E /I /Y >nul
-copy "%ROOT%frontend\index.html" "%BACKEND%\public\index.html" /Y >nul
-copy "%ROOT%frontend\login.html" "%BACKEND%\public\login.html" /Y >nul
 
 echo.
 echo [OK] Backend pronto.
-echo Login: http://localhost:8000/login.html
+echo Login: http://localhost:8000/login
 echo API:   http://localhost:8000/api
 echo.
 echo Este terminal precisa ficar aberto.
 echo Para parar o backend, pressione CTRL+C.
 echo.
 
-start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://localhost:8000/login.html'"
+start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://localhost:8000/login'"
 "%PHP%" artisan serve --host=127.0.0.1 --port=8000
 
 endlocal

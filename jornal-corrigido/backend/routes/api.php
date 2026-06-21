@@ -13,6 +13,13 @@ Route::options('/{any}', function () {
 })->where('any', '.*');
 
 // ── Rotas públicas ────────────────────────────────────
+Route::get('/', function () {
+    return response()->json([
+        'message' => 'API Jornal IFNMG ativa.',
+        'login' => url('/login'),
+    ]);
+});
+
 Route::post('/auth/login', [AuthController::class, 'login']);
 
 // ── Rotas protegidas (token Bearer via Sanctum) ───────

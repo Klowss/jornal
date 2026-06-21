@@ -3,17 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jornal IFNMG — Portal</title>
+<meta name="api-base" content="{{ url('/api') }}">
+<title>Jornal IFNMG</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/variables.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="{{ asset('css/style.css') }}">
+<link rel="stylesheet" href="{{ asset('css/variables.css') }}">
+<link rel="stylesheet" href="{{ asset('css/components.css') }}">
+<link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+<link rel="stylesheet" href="{{ asset('css/layout.css') }}">
 </head>
 <body>
+
+<div id="auth-screen">
+  <div class="card shadow-lg border-0" style="width: 100%; max-width: 420px; border-radius: 20px; overflow: hidden;">
+    <div class="card-header border-0 py-4" style="background: var(--green); text-align: center;">
+      <div class="auth-logo">JN</div>
+      <h1 class="text-white mb-0" style="font-size: 1.4rem; letter-spacing: 4px; font-weight: 700;">JORNAL IFNMG</h1>
+      <p class="mb-0 mt-1 text-white-50" style="font-size: .78rem;">Portal da Equipe de Comunicação</p>
+    </div>
+    <div class="card-body p-4">
+      <h2 id="auth-title" style="font-size: 1.05rem; font-weight: 600; margin-bottom: 1.4rem;">Faça login para continuar</h2>
+      
+      <div class="mb-3">
+          <label class="form-label text-muted small fw-medium mb-1">Email Institucional</label>
+          <input id="a-email" type="email" class="form-control" placeholder="nome@aluno.ifnmg.edu.br">
+      </div>
+      <div class="mb-4">
+          <label class="form-label text-muted small fw-medium mb-1">Senha</label>
+          <div class="input-group">
+            <input id="a-pass" type="password" class="form-control" placeholder="••••••••">
+            <button class="btn btn-outline-secondary" type="button" id="toggle-password-btn" onclick="togglePasswordVisibility()" aria-label="Mostrar senha" title="Mostrar senha">
+              <svg id="toggle-password-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+      </div>
+      
+      <button class="btn btn-success w-100 fw-bold py-2 mb-3" onclick="doAuth()" id="auth-btn">Entrar</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>      
 
 <div id="app">
@@ -261,20 +296,6 @@
             <select id="tk-user" class="form-select">
               </select>
         </div>
-        <div class="row mb-2">
-          <div class="col">
-            <label class="form-label text-muted small fw-medium mb-1">Prioridade</label>
-            <select id="tk-priority" class="form-select">
-              <option value="low">🟢 Baixa</option>
-              <option value="medium" selected>🟡 Média</option>
-              <option value="high">🔴 Alta</option>
-            </select>
-          </div>
-          <div class="col">
-            <label class="form-label text-muted small fw-medium mb-1">Prazo (opcional)</label>
-            <input id="tk-due" type="date" class="form-control">
-          </div>
-        </div>
       </div>
       <div class="modal-footer border-top-0 pt-0">
         <button class="btn btn-outline-secondary" onclick="closeModal('m-task')">Cancelar</button>
@@ -347,22 +368,23 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
+<script src="{{ asset('js/api.js') }}"></script>
+    <script src="{{ asset('js/config.js') }}"></script>
 
-    <script src="js/state.js"></script>
-    <script src="js/ui-utils.js"></script>
-    <script src="js/permissions.js"></script>
-    <script src="js/calendar.js"></script>
-    <script src="js/tasks.js"></script>
-    <script src="js/team.js"></script>
-    <script src="js/notifications.js"></script>
-    <script src="js/admin.js"></script>
-    <script src="js/settings.js"></script>
-    <script src="js/modals.js"></script>
+    <script src="{{ asset('js/state.js') }}"></script>
+    <script src="{{ asset('js/ui-utils.js') }}"></script>
+    <script src="{{ asset('js/permissions.js') }}"></script>
+    <script src="{{ asset('js/calendar.js') }}"></script>
+    <script src="{{ asset('js/tasks.js') }}"></script>
+    <script src="{{ asset('js/team.js') }}"></script>
+    <script src="{{ asset('js/notifications.js') }}"></script>
+    <script src="{{ asset('js/admin.js') }}"></script>
+    <script src="{{ asset('js/settings.js') }}"></script>
+    <script src="{{ asset('js/modals.js') }}"></script>
 
-    <script src="js/navigation.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/auth.js"></script>>
+    <script src="{{ asset('js/navigation.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/auth.js') }}"></script>
+
 </body>
 </html>

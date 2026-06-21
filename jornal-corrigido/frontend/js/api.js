@@ -1,9 +1,10 @@
 // ═══════════════════════════════════════
 //  API CLIENT — conecta ao Laravel backend
 // ═══════════════════════════════════════
-const API_BASE = window.location.port === '8000'
-  ? `${window.location.origin}/api`
-  : 'http://localhost:8000/api';
+const API_BASE = document.querySelector('meta[name="api-base"]')?.content
+  || (window.location.port === '8000'
+    ? `${window.location.origin}/api`
+    : 'http://localhost:8000/api');
 
 function getToken() {
   return sessionStorage.getItem('jn_token');
