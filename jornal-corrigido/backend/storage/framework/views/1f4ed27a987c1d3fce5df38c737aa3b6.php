@@ -86,7 +86,8 @@
       <span class="topbar-title" id="topbar-title">Minha Agenda</span>
       <div class="top-search">
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" placeholder="Pesquisar…" oninput="doSearch(this.value)">
+        <input type="text" placeholder="Pesquisar..." oninput="doSearch(this.value)" onfocus="doSearch(this.value)" onkeydown="handleSearchKey(event)">
+        <div class="search-panel" id="global-search-results"></div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" onclick="switchView('notifications')">
@@ -160,7 +161,10 @@
       <div class="view" id="view-notifications">
         <div class="ph">
           <div><h2>Notificações</h2><p>Avisos e atualizações</p></div>
-          <button class="btn btn-outline-secondary btn-sm" onclick="markAllRead()">Marcar todas como lidas</button>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary btn-sm" onclick="markAllRead()">Marcar todas como lidas</button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="markAllUnread()">Desmarcar todas as lidas</button>
+          </div>
         </div>
         <div class="row">
           <div class="col-md-6 mb-4 mb-md-0">

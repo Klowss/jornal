@@ -107,9 +107,18 @@ async function apiDeleteTask(id) {
 
 // ── Notifications ────────────────────────────────────
 async function apiGetNotifs()   { return apiFetch('/notifications'); }
-async function apiMarkRead(id)  {
-  return apiFetch(`/notifications/${id}/read`, { method: 'PATCH' });
+async function apiSetNotifRead(id, read) {
+  return apiFetch(`/notifications/${id}/read`, {
+    method: 'PATCH',
+    body: JSON.stringify({ read }),
+  });
+}
+async function apiMarkRead(id) {
+  return apiSetNotifRead(id, true);
 }
 async function apiMarkAllRead() {
   return apiFetch('/notifications/read-all', { method: 'PATCH' });
+}
+async function apiMarkAllUnread() {
+  return apiFetch('/notifications/unread-all', { method: 'PATCH' });
 }

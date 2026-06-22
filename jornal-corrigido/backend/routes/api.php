@@ -57,5 +57,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications',               [NotificationController::class, 'index']);
     Route::post('/notifications',              [NotificationController::class, 'store']);
     Route::patch('/notifications/read-all',    [NotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/unread-all',  [NotificationController::class, 'markAllUnread']);
     Route::patch('/notifications/{id}/read',   [NotificationController::class, 'markRead']);
 });

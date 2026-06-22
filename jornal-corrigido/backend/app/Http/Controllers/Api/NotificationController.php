@@ -34,7 +34,8 @@ class NotificationController extends Controller
     public function markRead(Request $request, $id)
     {
         $notif = Notification::findOrFail($id);
-        $notif->update(['read' => true]);
+
+        $notif->update(['read' => $request->boolean('read', true)]);
         return response()->json($notif);
     }
 
@@ -59,6 +60,21 @@ class NotificationController extends Controller
     /**
      * Cria notificação manual (apenas admin).
      */
+    public function markAllUnread(Request $request)
+    {
+        $cu = $request->user();
+
+        Notification::where(function ($q) use ($cu) {
+            $q->whereNull('team')
+              ->orWhere('team', $cu->team)
+              ->orWhere('user_id', $cu->id);
+        })
+        ->where('read', true)
+        ->update(['read' => false]);
+
+        return response()->json(['message' => 'Notificacoes lidas foram desmarcadas.']);
+    }
+
     public function store(Request $request)
     {
         if (!$request->user()->isAdmin()) {

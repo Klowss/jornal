@@ -77,8 +77,8 @@ class TaskController extends Controller
 
         // Notifica o membro atribuído
         Notification::create([
-            'title'   => 'Nova demanda atribuída',
-            'text'    => "Você foi designado para: \"{$task->title}\" pela equipe de {$task->team}.",
+            'title'   => 'Nova demanda',
+            'text'    => 'Voce recebeu uma nova demanda. Veja os detalhes em Demandas.',
             'team'    => $request->team,
             'user_id' => $assignee->id,
             'read'    => false,
